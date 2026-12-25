@@ -8,6 +8,8 @@ const businessRoutes = require('./routes/business.routes');
 const app = express();
 const authRoutes = require('./routes/auth.routes');
 
+const contactRoutes = require('./routes/contact.routes');
+
 // Global middlewares
 app.use(cors());
 app.use(express.json());
@@ -20,9 +22,9 @@ app.get('/', (req, res) => {
     });
 });
 
-// Business routes
+// API routes
 app.use('/api/businesses', businessRoutes);
-// Authentication routes
 app.use('/api/auth', authRoutes);
+app.use('/api/contacts', contactRoutes);
 
 module.exports = app;
