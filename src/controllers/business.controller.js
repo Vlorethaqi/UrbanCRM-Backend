@@ -111,10 +111,42 @@ const updateBusiness = async (req, res) => {
     }
 };
 
+const deleteBusiness = async (req, res) => {
+    try {
+        const business = await businessService.deleteBusiness(
+            req.params.id,
+            req.user.company_id
+        );
+
+        if (!business) {
+            return res.status(404).json({
+                success: false,
+                message: 'Business not found.'
+            });
+        }
+
+        res.status(200).json({
+            success: true,
+            message: 'Business deleted successfully.',
+            data: business
+        });
+
+    } catch (error) {
+        console.error('Error deleting business:', error);
+
+        res.status(500).json({
+            success: false,
+            message: 'Failed to delete business.'
+        });
+    }
+};
+
+
 
 module.exports = {
     getAllBusinesses,
     createBusiness,
     getBusinessById,
-    updateBusiness
+    updateBusiness,
+    deleteBusiness
 };

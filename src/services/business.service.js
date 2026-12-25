@@ -70,10 +70,27 @@ const updateBusiness = async (businessId, companyId, businessData) => {
     return business;
 };
 
+const deleteBusiness = async (businessId, companyId) => {
+    const business = await Business.findOne({
+        where: {
+            id: businessId,
+            company_id: companyId
+        }
+    });
+
+    if (!business) {
+        return null;
+    }
+
+    await business.destroy();
+
+    return business;
+};
 module.exports = {
     getAllBusinesses,
     createBusiness,
     getBusinessById,
-    updateBusiness
+    updateBusiness,
+    deleteBusiness
 
 };

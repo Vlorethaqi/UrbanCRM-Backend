@@ -41,10 +41,15 @@ router.put(
 router.delete(
     '/:id',
     authenticateToken,
-    (req, res) => {
-        res.json({ message: `Delete business with ID: ${req.params.id}` });
-    }
+    businessController.deleteBusiness
 );
+
+router.delete(
+    '/:id',
+    authenticateToken,
+    businessController.deleteBusiness
+);
+
 
 
 
