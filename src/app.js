@@ -12,6 +12,8 @@ const contactRoutes = require('./routes/contact.routes');
 
 const activityRoutes = require('./routes/activity.routes');
 
+const opportunityRoutes = require('./routes/opportunity.routes');
+
 // Global middlewares
 app.use(cors());
 app.use(express.json());
@@ -29,5 +31,6 @@ app.use('/api/businesses', businessRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/contacts', contactRoutes);
 app.use('/api/activities', activityRoutes);
+app.use('/api/opportunities', opportunityRoutes);
 
 module.exports = app;
