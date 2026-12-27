@@ -2,6 +2,7 @@
 'use strict';
 
 const {
+    User,
     Business,
     BusinessUser,
     Contact
@@ -54,8 +55,28 @@ const getClientBusinesses = async (userId, companyId) => {
     }));
 };
 
-// Retrieve businesses accessible by a partner
+// Retrieve partner profile, referral code and accessible businesses
 const getPartnerBusinesses = async (userId, companyId) => {
+    const partner = await User.findOne({
+        where: {
+            id: userId,
+            company_id: companyId
+        },
+        attributes: [
+            'id',
+            'first_name',
+            'last_name',
+            'email',
+            'referral_code'
+        ]
+    });
+
+    if (!partner) {
+        const error = new Error('Partner not found.');
+        error.statusCode = 404;
+        throw error;
+    }
+
     const accessRecords = await BusinessUser.findAll({
         where: {
             user_id: userId
@@ -81,10 +102,19 @@ const getPartnerBusinesses = async (userId, companyId) => {
         ]
     });
 
-    return accessRecords.map(record => ({
-        access_level: record.access_level,
-        business: record.business
-    }));
+    return {
+        partner: {
+            id: partner.id,
+            first_name: partner.first_name,
+            last_name: partner.last_name,
+            email: partner.email,
+            referral_code: partner.referral_code
+        },
+        businesses: accessRecords.map(record => ({
+            access_level: record.access_level,
+            business: record.business
+        }))
+    };
 };
 
 module.exports = {

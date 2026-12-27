@@ -60,6 +60,13 @@ module.exports = (sequelize, DataTypes) => {
                 allowNull: false
             },
             phone: DataTypes.STRING(30),
+
+            referral_code: {
+                type: DataTypes.STRING(30),
+                allowNull: true,
+                unique: true
+            },
+
             is_active: {
                 type: DataTypes.BOOLEAN,
                 defaultValue: true

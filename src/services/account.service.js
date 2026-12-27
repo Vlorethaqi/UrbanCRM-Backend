@@ -75,6 +75,16 @@ const createAccount = async ({
             is_active: true
         }, { transaction });
 
+        // Generate a unique referral code for partners
+        if (roleName === 'PARTNER') {
+            const referralCode = `PARTNER-${String(user.id).padStart(6, '0')}`;
+
+            await user.update({
+                referral_code: referralCode
+            }, { transaction });
+        }
+
+        // Link account with selected businesses
         const associations = businessIds.map((businessId, index) => ({
             user_id: user.id,
             business_id: businessId,
@@ -94,6 +104,7 @@ const createAccount = async ({
         email: result.email,
         phone: result.phone,
         role: roleName,
+        referral_code: result.referral_code,
         company_id: result.company_id,
         business_ids: businessIds
     };

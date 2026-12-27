@@ -1,3 +1,4 @@
+
 'use strict';
 
 const { User, Role } = require('../../models');
@@ -59,7 +60,10 @@ const login = async (email, password) => {
             last_name: user.last_name,
             email: user.email,
             role: user.role.name,
-            company_id: user.company_id
+            company_id: user.company_id,
+            referral_code: user.role.name === 'PARTNER'
+                ? user.referral_code
+                : null
         }
     };
 };
