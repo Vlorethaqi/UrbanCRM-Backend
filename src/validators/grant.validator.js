@@ -1,0 +1,160 @@
+
+'use strict';
+
+const allowedStatuses = ['UPCOMING', 'OPEN', 'CLOSED'];
+
+const validateGrantFields = (req, res, next, isUpdate = false) => {
+    const {
+        title,
+        funding_institution,
+        min_amount,
+        max_amount,
+        open_date,
+        deadline,
+        status,
+        eligible_sectors
+    } = req.body;
+
+    if (!isUpdate || title !== undefined) {
+        if (typeof title !== 'string' || !title.trim()) {
+            return res.status(400).json({
+                success: false,
+                message: 'Grant title is required.'
+            });
+        }
+    }
+
+    if (!isUpdate || funding_institution !== undefined) {
+        if (
+            typeof funding_institution !== 'string' ||
+            !funding_institution.trim()
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: 'Funding institution is required.'
+            });
+        }
+    }
+
+    if (
+        min_amount !== undefined &&
+        (min_amount === null || !Number.isFinite(Number(min_amount)) || Number(min_amount) < 0)
+    ) {
+        return res.status(400).json({
+            success: false,
+            message: 'Minimum amount must be a non-negative number.'
+        });
+    }
+
+    if (
+        max_amount !== undefined &&
+        (max_amount === null || !Number.isFinite(Number(max_amount)) || Number(max_amount) < 0)
+    ) {
+        return res.status(400).json({
+            success: false,
+            message: 'Maximum amount must be a non-negative number.'
+        });
+    }
+
+    if (
+        min_amount !== undefined &&
+        max_amount !== undefined &&
+        Number(min_amount) > Number(max_amount)
+    ) {
+        return res.status(400).json({
+            success: false,
+            message: 'Minimum amount cannot exceed maximum amount.'
+        });
+    }
+
+    if (open_date && Number.isNaN(Date.parse(open_date))) {
+        return res.status(400).json({
+            success: false,
+            message: 'Invalid opening date.'
+        });
+    }
+
+    if (deadline && Number.isNaN(Date.parse(deadline))) {
+        return res.status(400).json({
+            success: false,
+            message: 'Invalid deadline.'
+        });
+    }
+
+    if (open_date && deadline && new Date(deadline) < new Date(open_date)) {
+        return res.status(400).json({
+            success: false,
+            message: 'Deadline cannot be earlier than opening date.'
+        });
+    }
+
+    if (status !== undefined && !allowedStatuses.includes(status)) {
+        return res.status(400).json({
+            success: false,
+            message: 'Invalid grant status.'
+        });
+    }
+
+    if (
+        eligible_sectors !== undefined &&
+        (
+            !Array.isArray(eligible_sectors) ||
+            !eligible_sectors.every(
+                sector => typeof sector === 'string' && sector.trim().length > 0
+            )
+        )
+    ) {
+        return res.status(400).json({
+            success: false,
+            message: 'Eligible sectors must be an array of non-empty strings.'
+        });
+    }
+
+    next();
+};
+
+const validateGrant = (req, res, next) => {
+    return validateGrantFields(req, res, next);
+};
+
+const validateGrantUpdate = (req, res, next) => {
+    const allowedFields = [
+        'title',
+        'funding_institution',
+        'description',
+        'eligibility_criteria',
+        'min_amount',
+        'max_amount',
+        'eligible_sectors',
+        'open_date',
+        'deadline',
+        'status'
+    ];
+
+    const fields = Object.keys(req.body);
+
+    if (fields.length === 0) {
+        return res.status(400).json({
+            success: false,
+            message: 'At least one field is required for update.'
+        });
+    }
+
+    const invalidFields = fields.filter(
+        field => !allowedFields.includes(field)
+    );
+
+    if (invalidFields.length > 0) {
+        return res.status(400).json({
+            success: false,
+            message: `Invalid fields: ${invalidFields.join(', ')}.`
+        });
+    }
+
+    return validateGrantFields(req, res, next, true);
+};
+
+module.exports = {
+    validateGrant,
+    validateGrantUpdate
+};
