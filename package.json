@@ -20,6 +20,7 @@
   },
   "homepage": "https://github.com/Vlorethaqi/UrbanCRM-Backend#readme",
   "dependencies": {
+    "@google/genai": "^3.12.0",
     "bcrypt": "^6.0.0",
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
