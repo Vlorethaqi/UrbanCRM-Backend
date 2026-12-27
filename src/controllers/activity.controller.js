@@ -3,10 +3,12 @@
 
 const activityService = require('../services/activity.service');
 
+
 const getAllActivities = async (req, res) => {
     try {
         const activities = await activityService.getAllActivities(
-            req.user.company_id
+            req.user.company_id,
+            req.query
         );
 
         return res.status(200).json({
@@ -23,6 +25,7 @@ const getAllActivities = async (req, res) => {
         });
     }
 };
+
 
 const getActivityById = async (req, res) => {
     try {
@@ -161,7 +164,6 @@ const deleteActivity = async (req, res) => {
         });
     }
 };
-
 
 
 module.exports = {

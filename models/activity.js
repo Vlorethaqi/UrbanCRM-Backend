@@ -61,14 +61,17 @@ module.exports = (sequelize, DataTypes) => {
                 allowNull: false
             },
             type: {
-                type: DataTypes.ENUM(
-                    'CALL',
-                    'EMAIL',
-                    'MEETING',
-                    'TASK'
-                ),
-                allowNull: false
+    type: DataTypes.ENUM(
+        'CALL',
+        'EMAIL',
+        'SMS',
+        'MEETING',
+        'OTHER',
+        'TASK'
+    ),
+    allowNull: false
             },
+
             title: {
                 type: DataTypes.STRING(150),
                 allowNull: false
@@ -81,6 +84,12 @@ module.exports = (sequelize, DataTypes) => {
                 type: DataTypes.DATE,
                 allowNull: true
             },
+
+            occurred_at: {
+    type: DataTypes.DATE,
+    allowNull: true
+  },
+  
             status: {
                 type: DataTypes.ENUM(
                     'PENDING',

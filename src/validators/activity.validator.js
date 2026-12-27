@@ -10,10 +10,18 @@ const validateActivity = (req, res, next) => {
         title,
         description,
         due_date,
+        occurred_at,
         status
     } = req.body;
 
-    const allowedTypes = ['CALL', 'EMAIL', 'MEETING', 'TASK'];
+    const allowedTypes = [
+        'CALL',
+        'EMAIL',
+        'SMS',
+        'MEETING',
+        'OTHER',
+        'TASK'
+    ];
 
     const allowedStatuses = [
         'PENDING',
@@ -22,13 +30,19 @@ const validateActivity = (req, res, next) => {
         'CANCELLED'
     ];
 
-    if (!business_id || !Number.isInteger(Number(business_id)) || Number(business_id) <= 0) {
+    // Validate business_id
+    if (
+        !business_id ||
+        !Number.isInteger(Number(business_id)) ||
+        Number(business_id) <= 0
+    ) {
         return res.status(400).json({
             success: false,
             message: 'A valid business_id is required.'
         });
     }
 
+    // Validate activity type
     if (!type || !allowedTypes.includes(type)) {
         return res.status(400).json({
             success: false,
@@ -36,7 +50,12 @@ const validateActivity = (req, res, next) => {
         });
     }
 
-    if (!title || typeof title !== 'string' || !title.trim()) {
+    // Validate title
+    if (
+        !title ||
+        typeof title !== 'string' ||
+        !title.trim()
+    ) {
         return res.status(400).json({
             success: false,
             message: 'Activity title is required.'
@@ -50,22 +69,37 @@ const validateActivity = (req, res, next) => {
         });
     }
 
-    if (contact_id !== undefined && contact_id !== null &&
-        (!Number.isInteger(Number(contact_id)) || Number(contact_id) <= 0)) {
+    // Validate contact_id
+    if (
+        contact_id !== undefined &&
+        contact_id !== null &&
+        (
+            !Number.isInteger(Number(contact_id)) ||
+            Number(contact_id) <= 0
+        )
+    ) {
         return res.status(400).json({
             success: false,
             message: 'A valid contact_id is required.'
         });
     }
 
-    if (assigned_to !== undefined && assigned_to !== null &&
-        (!Number.isInteger(Number(assigned_to)) || Number(assigned_to) <= 0)) {
+    // Validate assigned_to
+    if (
+        assigned_to !== undefined &&
+        assigned_to !== null &&
+        (
+            !Number.isInteger(Number(assigned_to)) ||
+            Number(assigned_to) <= 0
+        )
+    ) {
         return res.status(400).json({
             success: false,
             message: 'A valid assigned_to is required.'
         });
     }
 
+    // Validate status
     if (status && !allowedStatuses.includes(status)) {
         return res.status(400).json({
             success: false,
@@ -73,19 +107,45 @@ const validateActivity = (req, res, next) => {
         });
     }
 
-    if (description !== undefined && description !== null &&
-        typeof description !== 'string') {
+    // Validate description
+    if (
+        description !== undefined &&
+        description !== null &&
+        typeof description !== 'string'
+    ) {
         return res.status(400).json({
             success: false,
             message: 'Description must be a string.'
         });
     }
 
-    if (due_date !== undefined && due_date !== null &&
-        Number.isNaN(Date.parse(due_date))) {
+    // Validate due_date
+    if (
+        due_date !== undefined &&
+        due_date !== null &&
+        (
+            typeof due_date !== 'string' ||
+            Number.isNaN(Date.parse(due_date))
+        )
+    ) {
         return res.status(400).json({
             success: false,
             message: 'A valid due_date is required.'
+        });
+    }
+
+    // Validate occurred_at
+    if (
+        occurred_at !== undefined &&
+        occurred_at !== null &&
+        (
+            typeof occurred_at !== 'string' ||
+            Number.isNaN(Date.parse(occurred_at))
+        )
+    ) {
+        return res.status(400).json({
+            success: false,
+            message: 'A valid occurred_at is required.'
         });
     }
 
@@ -102,10 +162,18 @@ const validateActivityUpdate = (req, res, next) => {
         title,
         description,
         due_date,
+        occurred_at,
         status
     } = req.body;
 
-    const allowedTypes = ['CALL', 'EMAIL', 'MEETING', 'TASK'];
+    const allowedTypes = [
+        'CALL',
+        'EMAIL',
+        'SMS',
+        'MEETING',
+        'OTHER',
+        'TASK'
+    ];
 
     const allowedStatuses = [
         'PENDING',
@@ -114,6 +182,7 @@ const validateActivityUpdate = (req, res, next) => {
         'CANCELLED'
     ];
 
+    // Check that at least one field is provided
     if (Object.keys(req.body).length === 0) {
         return res.status(400).json({
             success: false,
@@ -121,65 +190,126 @@ const validateActivityUpdate = (req, res, next) => {
         });
     }
 
-    if (business_id !== undefined &&
-        (!Number.isInteger(Number(business_id)) || Number(business_id) <= 0)) {
+    // Validate business_id
+    if (
+        business_id !== undefined &&
+        (
+            !Number.isInteger(Number(business_id)) ||
+            Number(business_id) <= 0
+        )
+    ) {
         return res.status(400).json({
             success: false,
             message: 'A valid business_id is required.'
         });
     }
 
-    if (contact_id !== undefined && contact_id !== null &&
-        (!Number.isInteger(Number(contact_id)) || Number(contact_id) <= 0)) {
+    // Validate contact_id
+    if (
+        contact_id !== undefined &&
+        contact_id !== null &&
+        (
+            !Number.isInteger(Number(contact_id)) ||
+            Number(contact_id) <= 0
+        )
+    ) {
         return res.status(400).json({
             success: false,
             message: 'A valid contact_id is required.'
         });
     }
 
-    if (assigned_to !== undefined && assigned_to !== null &&
-        (!Number.isInteger(Number(assigned_to)) || Number(assigned_to) <= 0)) {
+    // Validate assigned_to
+    if (
+        assigned_to !== undefined &&
+        assigned_to !== null &&
+        (
+            !Number.isInteger(Number(assigned_to)) ||
+            Number(assigned_to) <= 0
+        )
+    ) {
         return res.status(400).json({
             success: false,
             message: 'A valid assigned_to is required.'
         });
     }
 
-    if (type !== undefined && !allowedTypes.includes(type)) {
+    // Validate activity type
+    if (
+        type !== undefined &&
+        !allowedTypes.includes(type)
+    ) {
         return res.status(400).json({
             success: false,
             message: 'Invalid activity type.'
         });
     }
 
-    if (title !== undefined &&
-        (typeof title !== 'string' || !title.trim() || title.length > 150)) {
+    // Validate title
+    if (
+        title !== undefined &&
+        (
+            typeof title !== 'string' ||
+            !title.trim() ||
+            title.length > 150
+        )
+    ) {
         return res.status(400).json({
             success: false,
             message: 'Title must be a non-empty string with maximum 150 characters.'
         });
     }
 
-    if (status !== undefined && !allowedStatuses.includes(status)) {
+    // Validate status
+    if (
+        status !== undefined &&
+        !allowedStatuses.includes(status)
+    ) {
         return res.status(400).json({
             success: false,
             message: 'Invalid activity status.'
         });
     }
 
-    if (description !== undefined && description !== null &&
-        typeof description !== 'string') {
+    // Validate description
+    if (
+        description !== undefined &&
+        description !== null &&
+        typeof description !== 'string'
+    ) {
         return res.status(400).json({
             success: false,
             message: 'Description must be a string.'
         });
     }
 
-    if (due_date !== undefined && due_date !== null &&
-        (typeof due_date !== 'string' || Number.isNaN(Date.parse(due_date)))) {
+    // Validate due_date
+    if (
+        due_date !== undefined &&
+        due_date !== null &&
+        (
+            typeof due_date !== 'string' ||
+            Number.isNaN(Date.parse(due_date))
+        )
+    ) {
         return res.status(400).json({
             success: false,
             message: 'A valid due_date is required.'
+        });
+    }
+
+    // Validate occurred_at
+    if (
+        occurred_at !== undefined &&
+        occurred_at !== null &&
+        (
+            typeof occurred_at !== 'string' ||
+            Number.isNaN(Date.parse(occurred_at))
+        )
+    ) {
+        return res.status(400).json({
+            success: false,
+            message: 'A valid occurred_at is required.'
         });
     }
 

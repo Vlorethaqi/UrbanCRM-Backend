@@ -8,11 +8,30 @@ const {
     User
 } = require('../../models');
 
-const getAllActivities = async (companyId) => {
+
+const getAllActivities = async (companyId, filters = {}) => {
+    const where = {
+        company_id: companyId
+    };
+
+    if (filters.business_id !== undefined) {
+        where.business_id = filters.business_id;
+    }
+
+    if (filters.contact_id !== undefined) {
+        where.contact_id = filters.contact_id;
+    }
+
+    if (filters.type !== undefined) {
+        where.type = filters.type;
+    }
+
+    if (filters.status !== undefined) {
+        where.status = filters.status;
+    }
+
     return await Activity.findAll({
-        where: {
-            company_id: companyId
-        },
+        where,
         include: [
             {
                 model: Business,
@@ -31,6 +50,7 @@ const getAllActivities = async (companyId) => {
         order: [['created_at', 'DESC']]
     });
 };
+
 
 const getActivityById = async (activityId, companyId) => {
     return await Activity.findOne({
@@ -95,6 +115,8 @@ const createActivity = async (activityData, user) => {
         }
     }
 
+    const isTask = activityData.type === 'TASK';
+
     return await Activity.create({
         company_id: user.company_id,
         business_id: activityData.business_id,
@@ -105,7 +127,12 @@ const createActivity = async (activityData, user) => {
         title: activityData.title,
         description: activityData.description || null,
         due_date: activityData.due_date || null,
-        status: activityData.status || 'PENDING'
+        occurred_at: activityData.occurred_at || (
+            isTask ? null : new Date()
+        ),
+        status: activityData.status || (
+            isTask ? 'PENDING' : 'COMPLETED'
+        )
     });
 };
 
@@ -181,12 +208,14 @@ const updateActivity = async (activityId, companyId, activityData) => {
         due_date: activityData.due_date !== undefined
             ? activityData.due_date
             : activity.due_date,
+        occurred_at: activityData.occurred_at !== undefined
+            ? activityData.occurred_at
+            : activity.occurred_at,
         status: activityData.status ?? activity.status
     });
 
     return activity;
 };
-
 
 
 const deleteActivity = async (activityId, companyId) => {
@@ -205,7 +234,6 @@ const deleteActivity = async (activityId, companyId) => {
 
     return activity;
 };
-
 
 
 module.exports = {
