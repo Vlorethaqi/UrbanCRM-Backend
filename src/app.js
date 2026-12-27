@@ -26,6 +26,8 @@ const portalRoutes = require('./routes/portal.routes');
 
 const referralRoutes = require('./routes/referral.routes');
 
+const notificationRoutes = require('./routes/notification.routes');
+
 // Global middlewares
 app.use(cors());
 app.use(express.json());
@@ -50,5 +52,6 @@ app.use('/api/grants', grantRoutes);
 app.use('/api/accounts', accountRoutes);
 app.use('/api/portal', portalRoutes);
 app.use('/api/referrals', referralRoutes);
+app.use('/api/notifications', notificationRoutes);
 
 module.exports = app;

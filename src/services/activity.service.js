@@ -8,6 +8,8 @@ const {
     User
 } = require('../../models');
 
+const notificationService = require('./notification.service');
+
 
 const getAllActivities = async (companyId, filters = {}) => {
     const where = {
@@ -117,7 +119,7 @@ const createActivity = async (activityData, user) => {
 
     const isTask = activityData.type === 'TASK';
 
-    return await Activity.create({
+    const activity = await Activity.create({
         company_id: user.company_id,
         business_id: activityData.business_id,
         contact_id: activityData.contact_id || null,
@@ -134,10 +136,32 @@ const createActivity = async (activityData, user) => {
             isTask ? 'PENDING' : 'COMPLETED'
         )
     });
+
+    const recipientId = activityData.assigned_to || user.id;
+
+    await notificationService.createNotification({
+        companyId: user.company_id,
+        userId: recipientId,
+        title: isTask
+            ? 'New Task Assigned'
+            : 'New Activity Created',
+        message: isTask
+            ? `A new task "${activity.title}" has been assigned to you.`
+            : `A new activity "${activity.title}" has been created.`,
+        type: isTask ? 'TASK' : 'ACTIVITY',
+        relatedId: activity.id
+    });
+
+    return activity;
 };
 
 
-const updateActivity = async (activityId, companyId, activityData) => {
+const updateActivity = async (
+    activityId,
+    companyId,
+    activityData,
+    user
+) => {
     const activity = await Activity.findOne({
         where: {
             id: activityId,
@@ -196,6 +220,18 @@ const updateActivity = async (activityId, companyId, activityData) => {
         }
     }
 
+    // Ruajmë vlerat e vjetra para përditësimit.
+    const previousAssignee = activity.assigned_to;
+
+    const isTask = activityData.type !== undefined
+        ? activityData.type === 'TASK'
+        : activity.type === 'TASK';
+
+    const assigneeChanged =
+        activityData.assigned_to !== undefined &&
+        String(activityData.assigned_to || '') !==
+        String(previousAssignee || '');
+
     await activity.update({
         business_id: businessId,
         contact_id: contactId || null,
@@ -213,6 +249,18 @@ const updateActivity = async (activityId, companyId, activityData) => {
             : activity.occurred_at,
         status: activityData.status ?? activity.status
     });
+
+    // Njoftojmë punonjësin e ri kur detyra ricaktohet.
+    if (isTask && assigneeChanged && activity.assigned_to) {
+        await notificationService.createNotification({
+            companyId,
+            userId: activity.assigned_to,
+            title: 'Task Reassigned',
+            message: `The task "${activity.title}" has been assigned to you.`,
+            type: 'TASK',
+            relatedId: activity.id
+        });
+    }
 
     return activity;
 };

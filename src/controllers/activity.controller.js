@@ -94,11 +94,12 @@ const createActivity = async (req, res) => {
 
 const updateActivity = async (req, res) => {
     try {
-        const activity = await activityService.updateActivity(
-            req.params.id,
-            req.user.company_id,
-            req.body
-        );
+       const activity = await activityService.updateActivity(
+    req.params.id,
+    req.user.company_id,
+    req.body,
+    req.user
+);
 
         if (!activity) {
             return res.status(404).json({
