@@ -7,6 +7,7 @@ const router = express.Router();
 const opportunityController = require('../controllers/opportunity.controller');
 
 const { authenticateToken } = require('../middlewares/auth.middleware');
+const { authorizeRoles } = require('../middlewares/role.middleware');
 
 const {
     validateOpportunity,
@@ -17,6 +18,7 @@ const {
 router.get(
     '/',
     authenticateToken,
+    authorizeRoles('SUPER_ADMIN', 'ADMIN', 'EMPLOYEE'),
     opportunityController.getAllOpportunities
 );
 
@@ -24,6 +26,7 @@ router.get(
 router.get(
     '/:id',
     authenticateToken,
+    authorizeRoles('SUPER_ADMIN', 'ADMIN', 'EMPLOYEE'),
     opportunityController.getOpportunityById
 );
 
@@ -31,6 +34,7 @@ router.get(
 router.post(
     '/',
     authenticateToken,
+    authorizeRoles('SUPER_ADMIN', 'ADMIN', 'EMPLOYEE'),
     validateOpportunity,
     opportunityController.createOpportunity
 );
@@ -39,6 +43,7 @@ router.post(
 router.put(
     '/:id',
     authenticateToken,
+    authorizeRoles('SUPER_ADMIN', 'ADMIN', 'EMPLOYEE'),
     validateOpportunityUpdate,
     opportunityController.updateOpportunity
 );
@@ -47,6 +52,7 @@ router.put(
 router.delete(
     '/:id',
     authenticateToken,
+    authorizeRoles('SUPER_ADMIN', 'ADMIN'),
     opportunityController.deleteOpportunity
 );
 

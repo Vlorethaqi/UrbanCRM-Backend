@@ -1,3 +1,4 @@
+
 'use strict';
 
 const express = require('express');
@@ -5,12 +6,14 @@ const router = express.Router();
 
 const contactController = require('../controllers/contact.controller');
 const { authenticateToken } = require('../middlewares/auth.middleware');
+const { authorizeRoles } = require('../middlewares/role.middleware');
 const { validateContact } = require('../validators/contact.validator');
 
 // Get all contacts
 router.get(
     '/',
     authenticateToken,
+    authorizeRoles('SUPER_ADMIN', 'ADMIN', 'EMPLOYEE'),
     contactController.getAllContacts
 );
 
@@ -18,6 +21,7 @@ router.get(
 router.get(
     '/:id',
     authenticateToken,
+    authorizeRoles('SUPER_ADMIN', 'ADMIN', 'EMPLOYEE'),
     contactController.getContactById
 );
 
@@ -25,6 +29,7 @@ router.get(
 router.post(
     '/',
     authenticateToken,
+    authorizeRoles('SUPER_ADMIN', 'ADMIN', 'EMPLOYEE'),
     validateContact,
     contactController.createContact
 );
@@ -33,6 +38,7 @@ router.post(
 router.put(
     '/:id',
     authenticateToken,
+    authorizeRoles('SUPER_ADMIN', 'ADMIN', 'EMPLOYEE'),
     validateContact,
     contactController.updateContact
 );
@@ -41,6 +47,7 @@ router.put(
 router.delete(
     '/:id',
     authenticateToken,
+    authorizeRoles('SUPER_ADMIN', 'ADMIN'),
     contactController.deleteContact
 );
 

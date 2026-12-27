@@ -6,6 +6,8 @@ const router = express.Router();
 
 const activityController = require('../controllers/activity.controller');
 const { authenticateToken } = require('../middlewares/auth.middleware');
+const { authorizeRoles } = require('../middlewares/role.middleware');
+
 const {
     validateActivity,
     validateActivityUpdate
@@ -15,6 +17,7 @@ const {
 router.get(
     '/',
     authenticateToken,
+    authorizeRoles('SUPER_ADMIN', 'ADMIN', 'EMPLOYEE'),
     activityController.getAllActivities
 );
 
@@ -22,6 +25,7 @@ router.get(
 router.get(
     '/:id',
     authenticateToken,
+    authorizeRoles('SUPER_ADMIN', 'ADMIN', 'EMPLOYEE'),
     activityController.getActivityById
 );
 
@@ -29,6 +33,7 @@ router.get(
 router.post(
     '/',
     authenticateToken,
+    authorizeRoles('SUPER_ADMIN', 'ADMIN', 'EMPLOYEE'),
     validateActivity,
     activityController.createActivity
 );
@@ -37,16 +42,17 @@ router.post(
 router.put(
     '/:id',
     authenticateToken,
+    authorizeRoles('SUPER_ADMIN', 'ADMIN', 'EMPLOYEE'),
     validateActivityUpdate,
     activityController.updateActivity
 );
+
 // Delete activity
 router.delete(
     '/:id',
     authenticateToken,
+    authorizeRoles('SUPER_ADMIN', 'ADMIN'),
     activityController.deleteActivity
 );
-
-
 
 module.exports = router;

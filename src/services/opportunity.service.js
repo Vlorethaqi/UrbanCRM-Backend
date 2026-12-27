@@ -178,8 +178,8 @@ const updateOpportunity = async (opportunityId, companyId, opportunityData) => {
 
     await opportunity.update({
         business_id: businessId,
-        contact_id: contactId,
-        assigned_to: assignedTo,
+        contact_id: contactId || null,
+        assigned_to: assignedTo || null,
         title: opportunityData.title ?? opportunity.title,
         description: opportunityData.description ?? opportunity.description,
         amount: opportunityData.amount ?? opportunity.amount,

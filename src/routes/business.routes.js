@@ -6,12 +6,15 @@ const router = express.Router();
 
 const businessController = require('../controllers/business.controller');
 const businessValidator = require('../validators/business.validator');
+
 const { authenticateToken } = require('../middlewares/auth.middleware');
+const { authorizeRoles } = require('../middlewares/role.middleware');
 
 // Get all businesses
 router.get(
     '/',
     authenticateToken,
+    authorizeRoles('SUPER_ADMIN', 'ADMIN', 'EMPLOYEE'),
     businessController.getAllBusinesses
 );
 
@@ -19,12 +22,15 @@ router.get(
 router.get(
     '/:id',
     authenticateToken,
+    authorizeRoles('SUPER_ADMIN', 'ADMIN', 'EMPLOYEE'),
     businessController.getBusinessById
 );
+
 // Create a new business
 router.post(
     '/',
     authenticateToken,
+    authorizeRoles('SUPER_ADMIN', 'ADMIN', 'EMPLOYEE'),
     businessValidator.validateCreateBusiness,
     businessController.createBusiness
 );
@@ -33,6 +39,7 @@ router.post(
 router.put(
     '/:id',
     authenticateToken,
+    authorizeRoles('SUPER_ADMIN', 'ADMIN', 'EMPLOYEE'),
     businessValidator.validateCreateBusiness,
     businessController.updateBusiness
 );
@@ -41,17 +48,8 @@ router.put(
 router.delete(
     '/:id',
     authenticateToken,
+    authorizeRoles('SUPER_ADMIN', 'ADMIN'),
     businessController.deleteBusiness
 );
-
-router.delete(
-    '/:id',
-    authenticateToken,
-    businessController.deleteBusiness
-);
-
-
-
-
 
 module.exports = router;
