@@ -1,3 +1,4 @@
+
 'use strict';
 
 const { Model } = require('sequelize');
@@ -18,6 +19,13 @@ module.exports = (sequelize, DataTypes) => {
             Business.hasMany(models.Contact, {
                 foreignKey: 'business_id',
                 as: 'contacts'
+            });
+
+            Business.belongsToMany(models.User, {
+                through: models.BusinessUser,
+                foreignKey: 'business_id',
+                otherKey: 'user_id',
+                as: 'authorizedUsers'
             });
         }
     }

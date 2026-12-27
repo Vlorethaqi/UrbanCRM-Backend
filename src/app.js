@@ -20,6 +20,10 @@ const aiRoutes = require('./routes/ai.routes');
 
 const grantRoutes = require('./routes/grant.routes');
 
+const accountRoutes = require('./routes/account.routes');
+
+const portalRoutes = require('./routes/portal.routes');
+
 // Global middlewares
 app.use(cors());
 app.use(express.json());
@@ -41,5 +45,7 @@ app.use('/api/opportunities', opportunityRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/ai', aiRoutes);
 app.use('/api/grants', grantRoutes);
+app.use('/api/accounts', accountRoutes);
+app.use('/api/portal', portalRoutes);
 
 module.exports = app;
