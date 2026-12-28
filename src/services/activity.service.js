@@ -8,6 +8,7 @@ const {
     User
 } = require('../../models');
 
+const { Op } = require('sequelize');
 const notificationService = require('./notification.service');
 
 
@@ -16,23 +17,58 @@ const getAllActivities = async (companyId, filters = {}) => {
         company_id: companyId
     };
 
+    const page = Math.max(1, parseInt(filters.page, 10) || 1);
+
+    const limit = Math.min(
+        100,
+        Math.max(1, parseInt(filters.limit, 10) || 10)
+    );
+
+    const offset = (page - 1) * limit;
+
+    // Search by title or description
+    if (
+        filters.search &&
+        typeof filters.search === 'string' &&
+        filters.search.trim()
+    ) {
+        const searchValue = `%${filters.search.trim()}%`;
+
+        where[Op.or] = [
+            {
+                title: {
+                    [Op.iLike]: searchValue
+                }
+            },
+            {
+                description: {
+                    [Op.iLike]: searchValue
+                }
+            }
+        ];
+    }
+
+    // Filter by business
     if (filters.business_id !== undefined) {
         where.business_id = filters.business_id;
     }
 
+    // Filter by contact
     if (filters.contact_id !== undefined) {
         where.contact_id = filters.contact_id;
     }
 
+    // Filter by activity type
     if (filters.type !== undefined) {
-        where.type = filters.type;
+        where.type = filters.type.toUpperCase();
     }
 
+    // Filter by status
     if (filters.status !== undefined) {
-        where.status = filters.status;
+        where.status = filters.status.toUpperCase();
     }
 
-    return await Activity.findAll({
+    const { count, rows } = await Activity.findAndCountAll({
         where,
         include: [
             {
@@ -46,11 +82,31 @@ const getAllActivities = async (companyId, filters = {}) => {
             {
                 model: User,
                 as: 'assignee',
-                attributes: ['id', 'first_name', 'last_name', 'email']
+                attributes: [
+                    'id',
+                    'first_name',
+                    'last_name',
+                    'email'
+                ]
             }
         ],
-        order: [['created_at', 'DESC']]
+        order: [['created_at', 'DESC']],
+        limit,
+        offset,
+        distinct: true
     });
+
+    return {
+        activities: rows,
+        pagination: {
+            totalItems: count,
+            totalPages: Math.ceil(count / limit),
+            currentPage: page,
+            pageSize: limit,
+            hasNextPage: page * limit < count,
+            hasPreviousPage: page > 1
+        }
+    };
 };
 
 
@@ -72,7 +128,12 @@ const getActivityById = async (activityId, companyId) => {
             {
                 model: User,
                 as: 'assignee',
-                attributes: ['id', 'first_name', 'last_name', 'email']
+                attributes: [
+                    'id',
+                    'first_name',
+                    'last_name',
+                    'email'
+                ]
             }
         ]
     });
@@ -220,7 +281,6 @@ const updateActivity = async (
         }
     }
 
-    // Ruajmë vlerat e vjetra para përditësimit.
     const previousAssignee = activity.assigned_to;
 
     const isTask = activityData.type !== undefined
@@ -250,7 +310,7 @@ const updateActivity = async (
         status: activityData.status ?? activity.status
     });
 
-    // Njoftojmë punonjësin e ri kur detyra ricaktohet.
+    // Notify the new assignee when a task is reassigned.
     if (isTask && assigneeChanged && activity.assigned_to) {
         await notificationService.createNotification({
             companyId,

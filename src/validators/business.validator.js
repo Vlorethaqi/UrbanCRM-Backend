@@ -1,6 +1,7 @@
+
 'use strict';
 
-const validateCreateBusiness = (req, res, next) => {
+const validateBusiness = (req, res, next, isUpdate = false) => {
     const {
         name,
         business_number,
@@ -14,35 +15,41 @@ const validateCreateBusiness = (req, res, next) => {
 
     const errors = [];
 
-    // Business name is required
-    if (!name || typeof name !== 'string' || !name.trim()) {
+    // Name
+    if (!isUpdate && (!name || typeof name !== 'string' || !name.trim())) {
         errors.push('Business name is required.');
     }
 
-    // Business number validation
-    if (business_number !== undefined &&
-        typeof business_number !== 'string') {
-        errors.push('Business number must be a string.');
+    if (name !== undefined &&
+        (typeof name !== 'string' || !name.trim())) {
+        errors.push('Business name must be a non-empty string.');
     }
 
-    // Sector validation
-    if (sector !== undefined && typeof sector !== 'string') {
-        errors.push('Sector must be a string.');
+    // Text fields
+    const textFields = {
+        business_number: 'Business number',
+        sector: 'Sector',
+        municipality: 'Municipality',
+        lead_source: 'Lead source',
+        description: 'Description'
+    };
+
+    for (const [field, label] of Object.entries(textFields)) {
+        if (req.body[field] !== undefined &&
+            typeof req.body[field] !== 'string') {
+            errors.push(`${label} must be a string.`);
+        }
     }
 
-    // Municipality validation
-    if (municipality !== undefined &&
-        typeof municipality !== 'string') {
-        errors.push('Municipality must be a string.');
-    }
+    // Business size
+    const allowedSizes = ['SMALL', 'MEDIUM', 'LARGE'];
 
-    // Business size validation
     if (business_size !== undefined &&
-        typeof business_size !== 'string') {
-        errors.push('Business size must be a string.');
+        !allowedSizes.includes(business_size)) {
+        errors.push('Invalid business size.');
     }
 
-    // Status validation
+    // Status
     const allowedStatuses = [
         'PROSPECT',
         'EXISTING',
@@ -50,20 +57,9 @@ const validateCreateBusiness = (req, res, next) => {
         'INACTIVE'
     ];
 
-    if (status !== undefined && !allowedStatuses.includes(status)) {
+    if (status !== undefined &&
+        !allowedStatuses.includes(status)) {
         errors.push('Invalid business status.');
-    }
-
-    // Lead source validation
-    if (lead_source !== undefined &&
-        typeof lead_source !== 'string') {
-        errors.push('Lead source must be a string.');
-    }
-
-    // Description validation
-    if (description !== undefined &&
-        typeof description !== 'string') {
-        errors.push('Description must be a string.');
     }
 
     if (errors.length > 0) {
@@ -77,6 +73,15 @@ const validateCreateBusiness = (req, res, next) => {
     next();
 };
 
+const validateCreateBusiness = (req, res, next) => {
+    return validateBusiness(req, res, next, false);
+};
+
+const validateUpdateBusiness = (req, res, next) => {
+    return validateBusiness(req, res, next, true);
+};
+
 module.exports = {
-    validateCreateBusiness
+    validateCreateBusiness,
+    validateUpdateBusiness
 };

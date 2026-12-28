@@ -40,7 +40,7 @@ router.put(
     '/:id',
     authenticateToken,
     authorizeRoles('SUPER_ADMIN', 'ADMIN', 'EMPLOYEE'),
-    businessValidator.validateCreateBusiness,
+    businessValidator.validateUpdateBusiness,
     businessController.updateBusiness
 );
 

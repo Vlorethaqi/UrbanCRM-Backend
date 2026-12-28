@@ -1,18 +1,96 @@
+
 'use strict';
 
 const { Business } = require('../../models');
+const { Op } = require('sequelize');
 
+const getAllBusinesses = async (companyId, filters = {}) => {
+    const {
+        search,
+        business_number,
+        status,
+        sector,
+        municipality
+    } = filters;
 
-const getAllBusinesses = async (companyId) => {
-    const businesses = await Business.findAll({
-        where: {
-            company_id: companyId
-        },
-        order: [['created_at', 'DESC']]
+    // Pagination
+    const page = Math.max(1, parseInt(filters.page, 10) || 1);
+    const limit = Math.min(
+        100,
+        Math.max(1, parseInt(filters.limit, 10) || 10)
+    );
+
+    const offset = (page - 1) * limit;
+
+    // Base condition: company isolation
+    const where = {
+        company_id: companyId
+    };
+
+    // Search by business name or business number
+    if (search && search.trim()) {
+        const searchValue = `%${search.trim()}%`;
+
+        where[Op.or] = [
+            {
+                name: {
+                    [Op.iLike]: searchValue
+                }
+            },
+            {
+                business_number: {
+                    [Op.iLike]: searchValue
+                }
+            }
+        ];
+    }
+
+    // Filter by exact business number (partial matching)
+    if (business_number && business_number.trim()) {
+        where.business_number = {
+            [Op.iLike]: `%${business_number.trim()}%`
+        };
+    }
+
+    // Filter by status
+    if (status && status.trim()) {
+        where.status = status.trim().toUpperCase();
+    }
+
+    // Filter by sector
+    if (sector && sector.trim()) {
+        where.sector = {
+            [Op.iLike]: sector.trim()
+        };
+    }
+
+    // Filter by municipality
+    if (municipality && municipality.trim()) {
+        where.municipality = {
+            [Op.iLike]: municipality.trim()
+        };
+    }
+
+    const { count, rows } = await Business.findAndCountAll({
+        where,
+        order: [['created_at', 'DESC']],
+        limit,
+        offset
     });
 
-    return businesses;
+    return {
+        businesses: rows,
+        pagination: {
+            totalItems: count,
+            totalPages: Math.ceil(count / limit),
+            currentPage: page,
+            pageSize: limit,
+            hasNextPage: page * limit < count,
+            hasPreviousPage: page > 1
+        }
+    };
 };
+
 
 const createBusiness = async (businessData, user) => {
     const business = await Business.create({
@@ -70,6 +148,7 @@ const updateBusiness = async (businessId, companyId, businessData) => {
     return business;
 };
 
+
 const deleteBusiness = async (businessId, companyId) => {
     const business = await Business.findOne({
         where: {
@@ -86,11 +165,12 @@ const deleteBusiness = async (businessId, companyId) => {
 
     return business;
 };
+
+
 module.exports = {
     getAllBusinesses,
     createBusiness,
     getBusinessById,
     updateBusiness,
     deleteBusiness
-
 };

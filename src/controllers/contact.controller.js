@@ -1,17 +1,20 @@
+
 'use strict';
 
 const contactService = require('../services/contact.service');
 
 const getAllContacts = async (req, res) => {
     try {
-        const contacts = await contactService.getAllContacts(
-            req.user.company_id
+        const result = await contactService.getAllContacts(
+            req.user.company_id,
+            req.query
         );
 
         res.status(200).json({
             success: true,
             message: 'Contacts retrieved successfully.',
-            data: contacts
+            data: result.contacts,
+            pagination: result.pagination
         });
 
     } catch (error) {

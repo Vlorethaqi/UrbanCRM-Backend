@@ -3,28 +3,50 @@
 
 const businessService = require('../services/business.service');
 
+const handleBusinessError = (res, error, message) => {
+    console.error(message, error);
+
+    if (error.name === 'SequelizeUniqueConstraintError') {
+        return res.status(409).json({
+            success: false,
+            message: 'A business with this business number already exists.'
+        });
+    }
+
+    if (error.name === 'SequelizeValidationError') {
+        return res.status(400).json({
+            success: false,
+            message: 'Database validation failed.',
+            errors: error.errors.map(item => item.message)
+        });
+    }
+
+    return res.status(500).json({
+        success: false,
+        message: 'An unexpected error occurred.'
+    });
+};
+
 const getAllBusinesses = async (req, res) => {
     try {
-        const businesses = await businessService.getAllBusinesses(
-            req.user.company_id
+        const result = await businessService.getAllBusinesses(
+            req.user.company_id,
+            req.query
         );
 
-        res.status(200).json({
+        return res.status(200).json({
             success: true,
-            message: 'Businesses retrieved successfully',
-            data: businesses
+            message: 'Businesses retrieved successfully.',
+            data: result.businesses,
+            pagination: result.pagination
         });
 
     } catch (error) {
-        console.error('Error retrieving businesses:', error);
-
-        res.status(500).json({
-            success: false,
-            message: 'Failed to retrieve businesses'
-        });
+        return handleBusinessError(
+            res, error, 'Error retrieving businesses:'
+        );
     }
 };
-
 
 const getBusinessById = async (req, res) => {
     try {
@@ -40,22 +62,18 @@ const getBusinessById = async (req, res) => {
             });
         }
 
-        res.status(200).json({
+        return res.status(200).json({
             success: true,
             message: 'Business retrieved successfully.',
             data: business
         });
 
     } catch (error) {
-        console.error('Error retrieving business:', error);
-
-        res.status(500).json({
-            success: false,
-            message: 'Failed to retrieve business.'
-        });
+        return handleBusinessError(
+            res, error, 'Error retrieving business:'
+        );
     }
 };
-
 
 const createBusiness = async (req, res) => {
     try {
@@ -64,19 +82,16 @@ const createBusiness = async (req, res) => {
             req.user
         );
 
-        res.status(201).json({
+        return res.status(201).json({
             success: true,
-            message: 'Business created successfully',
+            message: 'Business created successfully.',
             data: business
         });
 
     } catch (error) {
-        console.error('Error creating business:', error);
-
-        res.status(500).json({
-            success: false,
-            message: 'Failed to create business'
-        });
+        return handleBusinessError(
+            res, error, 'Error creating business:'
+        );
     }
 };
 
@@ -95,19 +110,16 @@ const updateBusiness = async (req, res) => {
             });
         }
 
-        res.status(200).json({
+        return res.status(200).json({
             success: true,
             message: 'Business updated successfully.',
             data: business
         });
 
     } catch (error) {
-        console.error('Error updating business:', error);
-
-        res.status(500).json({
-            success: false,
-            message: 'Failed to update business.'
-        });
+        return handleBusinessError(
+            res, error, 'Error updating business:'
+        );
     }
 };
 
@@ -125,23 +137,18 @@ const deleteBusiness = async (req, res) => {
             });
         }
 
-        res.status(200).json({
+        return res.status(200).json({
             success: true,
             message: 'Business deleted successfully.',
             data: business
         });
 
     } catch (error) {
-        console.error('Error deleting business:', error);
-
-        res.status(500).json({
-            success: false,
-            message: 'Failed to delete business.'
-        });
+        return handleBusinessError(
+            res, error, 'Error deleting business:'
+        );
     }
 };
-
-
 
 module.exports = {
     getAllBusinesses,
