@@ -28,6 +28,8 @@ const referralRoutes = require('./routes/referral.routes');
 
 const notificationRoutes = require('./routes/notification.routes');
 
+const errorHandler = require('./middlewares/error.middleware');
+
 // Global middlewares
 app.use(cors());
 app.use(express.json());
@@ -53,5 +55,15 @@ app.use('/api/accounts', accountRoutes);
 app.use('/api/portal', portalRoutes);
 app.use('/api/referrals', referralRoutes);
 app.use('/api/notifications', notificationRoutes);
+
+// Handle unknown API routes
+app.use((req, res, next) => {
+    const error = new Error(`Route ${req.method} ${req.originalUrl} not found.`);
+    error.statusCode = 404;
+    next(error);
+});
+
+// Global error handler
+app.use(errorHandler);
 
 module.exports = app;
