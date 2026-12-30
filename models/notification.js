@@ -34,7 +34,7 @@ module.exports = (sequelize, DataTypes) => {
             type: DataTypes.STRING(30),
             allowNull: false,
             validate: {
-                isIn: [['ACTIVITY', 'TASK', 'GRANT']]
+                isIn: [['ACTIVITY', 'TASK', 'GRANT', 'GRANT_REQUEST']]
             }
         },
 

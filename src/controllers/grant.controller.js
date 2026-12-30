@@ -121,10 +121,86 @@ const deleteGrant = async (req, res) => {
             message: 'Grant deleted successfully.'
         });
     } catch (error) {
+        if (error.statusCode) {
+            return res.status(error.statusCode).json({
+                success: false,
+                message: error.message
+            });
+        }
+
         return res.status(500).json({
             success: false,
             message: 'Failed to delete grant.',
             error: error.message
+        });
+    }
+};
+
+const getGrantChangeRequests = async (req, res) => {
+    try {
+        const requests = await grantService.getGrantChangeRequests(req.user);
+
+        return res.status(200).json({
+            success: true,
+            message: 'Grant change requests retrieved successfully.',
+            data: requests
+        });
+    } catch (error) {
+        console.error('Get grant change requests error:', error);
+        return res.status(500).json({
+            success: false,
+            message: 'Failed to retrieve grant change requests.'
+        });
+    }
+};
+
+const createGrantChangeRequest = async (req, res) => {
+    try {
+        const request = await grantService.createGrantChangeRequest({
+            user: req.user,
+            grantId: req.params.id,
+            action: req.body.action,
+            requestedData: req.body.data,
+            reason: req.body.reason
+        });
+
+        return res.status(201).json({
+            success: true,
+            message: 'Grant change request sent to the administrators.',
+            data: request
+        });
+    } catch (error) {
+        console.error('Create grant change request error:', error);
+        return res.status(error.statusCode || 500).json({
+            success: false,
+            message: error.statusCode
+                ? error.message
+                : 'Failed to create grant change request.'
+        });
+    }
+};
+
+const reviewGrantChangeRequest = async (req, res) => {
+    try {
+        const request = await grantService.reviewGrantChangeRequest({
+            requestId: req.params.requestId,
+            companyId: req.user.company_id,
+            reviewerId: req.user.id,
+            decision: req.body.decision
+        });
+
+        return res.status(200).json({
+            success: true,
+            message: `Grant request ${request.status.toLowerCase()}.`,
+            data: request
+        });
+    } catch (error) {
+        console.error('Review grant change request error:', error);
+        return res.status(error.statusCode || 500).json({
+            success: false,
+            message: error.statusCode
+                ? error.message
+                : 'Failed to review grant change request.'
         });
     }
 };
@@ -134,5 +210,8 @@ module.exports = {
     getGrantById,
     createGrant,
     updateGrant,
-    deleteGrant
+    deleteGrant,
+    getGrantChangeRequests,
+    createGrantChangeRequest,
+    reviewGrantChangeRequest
 };
