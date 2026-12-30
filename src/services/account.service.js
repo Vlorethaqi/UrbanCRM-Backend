@@ -124,7 +124,111 @@ const createPartner = async (data) => {
     });
 };
 
+const getEmployees = async (companyId) => {
+    const employeeRole = await Role.findOne({ where: { name: 'EMPLOYEE' } });
+
+    if (!employeeRole) return [];
+
+    return User.findAll({
+        where: { company_id: companyId, role_id: employeeRole.id },
+        attributes: [
+            'id', 'company_id', 'role_id', 'first_name', 'last_name', 'email',
+            'phone', 'job_title', 'permissions', 'is_active', 'created_at'
+        ],
+        order: [['created_at', 'DESC']]
+    });
+};
+
+const createEmployee = async ({
+    first_name,
+    last_name,
+    email,
+    password,
+    phone,
+    job_title,
+    permissions,
+    companyId
+}) => {
+    const normalizedEmail = email.trim().toLowerCase();
+    const existingUser = await User.findOne({ where: { email: normalizedEmail } });
+
+    if (existingUser) {
+        const error = new Error('An account with this email already exists.');
+        error.statusCode = 409;
+        throw error;
+    }
+
+    const role = await Role.findOne({ where: { name: 'EMPLOYEE' } });
+
+    if (!role) {
+        const error = new Error('Employee role was not found.');
+        error.statusCode = 500;
+        throw error;
+    }
+
+    const user = await User.create({
+        company_id: companyId,
+        role_id: role.id,
+        first_name: first_name.trim(),
+        last_name: last_name.trim(),
+        email: normalizedEmail,
+        password_hash: await bcrypt.hash(password, 12),
+        phone: phone || null,
+        job_title: job_title?.trim() || null,
+        permissions,
+        is_active: true
+    });
+
+    return {
+        id: user.id,
+        company_id: user.company_id,
+        role: 'EMPLOYEE',
+        first_name: user.first_name,
+        last_name: user.last_name,
+        email: user.email,
+        phone: user.phone,
+        job_title: user.job_title,
+        permissions: user.permissions,
+        is_active: user.is_active
+    };
+};
+
+const updateEmployee = async ({ employeeId, companyId, job_title, permissions, is_active, password }) => {
+    const employeeRole = await Role.findOne({ where: { name: 'EMPLOYEE' } });
+    if (!employeeRole) return null;
+
+    const user = await User.findOne({
+        where: { id: employeeId, company_id: companyId, role_id: employeeRole.id }
+    });
+
+    if (!user) return null;
+
+    const updates = {};
+    if (job_title !== undefined) updates.job_title = job_title?.trim() || null;
+    if (permissions !== undefined) updates.permissions = permissions;
+    if (is_active !== undefined) updates.is_active = is_active;
+    if (password) updates.password_hash = await bcrypt.hash(password, 12);
+
+    await user.update(updates);
+
+    return {
+        id: user.id,
+        company_id: user.company_id,
+        role: 'EMPLOYEE',
+        first_name: user.first_name,
+        last_name: user.last_name,
+        email: user.email,
+        phone: user.phone,
+        job_title: user.job_title,
+        permissions: user.permissions,
+        is_active: user.is_active
+    };
+};
+
 module.exports = {
     createClient,
-    createPartner
+    createPartner,
+    getEmployees,
+    createEmployee,
+    updateEmployee
 };

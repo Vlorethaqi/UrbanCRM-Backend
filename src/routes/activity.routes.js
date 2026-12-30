@@ -7,6 +7,7 @@ const router = express.Router();
 const activityController = require('../controllers/activity.controller');
 const { authenticateToken } = require('../middlewares/auth.middleware');
 const { authorizeRoles } = require('../middlewares/role.middleware');
+const { authorizePermission } = require('../middlewares/permission.middleware');
 
 const {
     validateActivity,
@@ -18,6 +19,7 @@ router.get(
     '/',
     authenticateToken,
     authorizeRoles('SUPER_ADMIN', 'ADMIN', 'EMPLOYEE'),
+    authorizePermission('activities', 'view'),
     activityController.getAllActivities
 );
 
@@ -26,6 +28,7 @@ router.get(
     '/:id',
     authenticateToken,
     authorizeRoles('SUPER_ADMIN', 'ADMIN', 'EMPLOYEE'),
+    authorizePermission('activities', 'view'),
     activityController.getActivityById
 );
 
@@ -34,6 +37,7 @@ router.post(
     '/',
     authenticateToken,
     authorizeRoles('SUPER_ADMIN', 'ADMIN', 'EMPLOYEE'),
+    authorizePermission('activities', 'create'),
     validateActivity,
     activityController.createActivity
 );
@@ -43,6 +47,7 @@ router.put(
     '/:id',
     authenticateToken,
     authorizeRoles('SUPER_ADMIN', 'ADMIN', 'EMPLOYEE'),
+    authorizePermission('activities', 'update'),
     validateActivityUpdate,
     activityController.updateActivity
 );
@@ -51,7 +56,8 @@ router.put(
 router.delete(
     '/:id',
     authenticateToken,
-    authorizeRoles('SUPER_ADMIN', 'ADMIN'),
+    authorizeRoles('SUPER_ADMIN', 'ADMIN', 'EMPLOYEE'),
+    authorizePermission('activities', 'delete'),
     activityController.deleteActivity
 );
 

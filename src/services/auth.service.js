@@ -61,6 +61,8 @@ const login = async (email, password) => {
             email: user.email,
             role: user.role.name,
             company_id: user.company_id,
+            job_title: user.job_title,
+            permissions: user.permissions || {},
             referral_code: user.role.name === 'PARTNER'
                 ? user.referral_code
                 : null

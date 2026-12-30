@@ -8,6 +8,7 @@ const opportunityController = require('../controllers/opportunity.controller');
 
 const { authenticateToken } = require('../middlewares/auth.middleware');
 const { authorizeRoles } = require('../middlewares/role.middleware');
+const { authorizePermission } = require('../middlewares/permission.middleware');
 
 const {
     validateOpportunity,
@@ -19,6 +20,7 @@ router.get(
     '/',
     authenticateToken,
     authorizeRoles('SUPER_ADMIN', 'ADMIN', 'EMPLOYEE'),
+    authorizePermission('opportunities', 'view'),
     opportunityController.getAllOpportunities
 );
 
@@ -27,6 +29,7 @@ router.get(
     '/:id',
     authenticateToken,
     authorizeRoles('SUPER_ADMIN', 'ADMIN', 'EMPLOYEE'),
+    authorizePermission('opportunities', 'view'),
     opportunityController.getOpportunityById
 );
 
@@ -35,6 +38,7 @@ router.post(
     '/',
     authenticateToken,
     authorizeRoles('SUPER_ADMIN', 'ADMIN', 'EMPLOYEE'),
+    authorizePermission('opportunities', 'create'),
     validateOpportunity,
     opportunityController.createOpportunity
 );
@@ -44,6 +48,7 @@ router.put(
     '/:id',
     authenticateToken,
     authorizeRoles('SUPER_ADMIN', 'ADMIN', 'EMPLOYEE'),
+    authorizePermission('opportunities', 'update'),
     validateOpportunityUpdate,
     opportunityController.updateOpportunity
 );
@@ -52,7 +57,8 @@ router.put(
 router.delete(
     '/:id',
     authenticateToken,
-    authorizeRoles('SUPER_ADMIN', 'ADMIN'),
+    authorizeRoles('SUPER_ADMIN', 'ADMIN', 'EMPLOYEE'),
+    authorizePermission('opportunities', 'delete'),
     opportunityController.deleteOpportunity
 );
 

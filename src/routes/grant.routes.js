@@ -13,6 +13,7 @@ const {
 const {
     authorizeRoles
 } = require('../middlewares/role.middleware');
+const { authorizePermission } = require('../middlewares/permission.middleware');
 
 const {
     validateGrant,
@@ -24,6 +25,7 @@ router.get(
     '/requests',
     authenticateToken,
     authorizeRoles('SUPER_ADMIN', 'ADMIN', 'EMPLOYEE'),
+    authorizePermission('grants', 'view'),
     grantController.getGrantChangeRequests
 );
 
@@ -38,6 +40,7 @@ router.get(
     '/',
     authenticateToken,
     authorizeRoles('SUPER_ADMIN', 'ADMIN', 'EMPLOYEE'),
+    authorizePermission('grants', 'view'),
     grantController.getAllGrants
 );
 
@@ -45,6 +48,7 @@ router.post(
     '/:id/requests',
     authenticateToken,
     authorizeRoles('EMPLOYEE'),
+    authorizePermission('grants', 'view'),
     validateGrantChangeRequest,
     grantController.createGrantChangeRequest
 );
@@ -53,13 +57,15 @@ router.get(
     '/:id',
     authenticateToken,
     authorizeRoles('SUPER_ADMIN', 'ADMIN', 'EMPLOYEE'),
+    authorizePermission('grants', 'view'),
     grantController.getGrantById
 );
 
 router.post(
     '/',
     authenticateToken,
-    authorizeRoles('SUPER_ADMIN', 'ADMIN'),
+    authorizeRoles('SUPER_ADMIN', 'ADMIN', 'EMPLOYEE'),
+    authorizePermission('grants', 'create'),
     validateGrant,
     grantController.createGrant
 );
@@ -67,7 +73,8 @@ router.post(
 router.put(
     '/:id',
     authenticateToken,
-    authorizeRoles('SUPER_ADMIN', 'ADMIN'),
+    authorizeRoles('SUPER_ADMIN', 'ADMIN', 'EMPLOYEE'),
+    authorizePermission('grants', 'update'),
     validateGrantUpdate,
     grantController.updateGrant
 );
@@ -75,7 +82,8 @@ router.put(
 router.delete(
     '/:id',
     authenticateToken,
-    authorizeRoles('SUPER_ADMIN', 'ADMIN'),
+    authorizeRoles('SUPER_ADMIN', 'ADMIN', 'EMPLOYEE'),
+    authorizePermission('grants', 'delete'),
     grantController.deleteGrant
 );
 

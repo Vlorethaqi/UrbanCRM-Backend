@@ -9,12 +9,14 @@ const businessValidator = require('../validators/business.validator');
 
 const { authenticateToken } = require('../middlewares/auth.middleware');
 const { authorizeRoles } = require('../middlewares/role.middleware');
+const { authorizePermission } = require('../middlewares/permission.middleware');
 
 // Get all businesses
 router.get(
     '/',
     authenticateToken,
     authorizeRoles('SUPER_ADMIN', 'ADMIN', 'EMPLOYEE'),
+    authorizePermission('businesses', 'view'),
     businessController.getAllBusinesses
 );
 
@@ -23,6 +25,7 @@ router.get(
     '/:id',
     authenticateToken,
     authorizeRoles('SUPER_ADMIN', 'ADMIN', 'EMPLOYEE'),
+    authorizePermission('businesses', 'view'),
     businessController.getBusinessById
 );
 
@@ -31,6 +34,7 @@ router.post(
     '/',
     authenticateToken,
     authorizeRoles('SUPER_ADMIN', 'ADMIN', 'EMPLOYEE'),
+    authorizePermission('businesses', 'create'),
     businessValidator.validateCreateBusiness,
     businessController.createBusiness
 );
@@ -40,6 +44,7 @@ router.put(
     '/:id',
     authenticateToken,
     authorizeRoles('SUPER_ADMIN', 'ADMIN', 'EMPLOYEE'),
+    authorizePermission('businesses', 'update'),
     businessValidator.validateUpdateBusiness,
     businessController.updateBusiness
 );
@@ -48,7 +53,8 @@ router.put(
 router.delete(
     '/:id',
     authenticateToken,
-    authorizeRoles('SUPER_ADMIN', 'ADMIN'),
+    authorizeRoles('SUPER_ADMIN', 'ADMIN', 'EMPLOYEE'),
+    authorizePermission('businesses', 'delete'),
     businessController.deleteBusiness
 );
 

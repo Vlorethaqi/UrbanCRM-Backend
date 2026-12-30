@@ -61,6 +61,17 @@ module.exports = (sequelize, DataTypes) => {
             },
             phone: DataTypes.STRING(30),
 
+            job_title: {
+                type: DataTypes.STRING(120),
+                allowNull: true
+            },
+
+            permissions: {
+                type: DataTypes.JSONB,
+                allowNull: false,
+                defaultValue: {}
+            },
+
             referral_code: {
                 type: DataTypes.STRING(30),
                 allowNull: true,
