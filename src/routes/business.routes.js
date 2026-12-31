@@ -10,6 +10,9 @@ const businessValidator = require('../validators/business.validator');
 const { authenticateToken } = require('../middlewares/auth.middleware');
 const { authorizeRoles } = require('../middlewares/role.middleware');
 const { authorizePermission } = require('../middlewares/permission.middleware');
+const { resolveCompanyContext } = require('../middlewares/companyContext.middleware');
+
+router.use(authenticateToken, resolveCompanyContext);
 
 // Get all businesses
 router.get(

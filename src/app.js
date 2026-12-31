@@ -28,6 +28,8 @@ const referralRoutes = require('./routes/referral.routes');
 
 const notificationRoutes = require('./routes/notification.routes');
 
+const companyRoutes = require('./routes/company.routes');
+
 const errorHandler = require('./middlewares/error.middleware');
 
 // Global middlewares
@@ -55,6 +57,7 @@ app.use('/api/accounts', accountRoutes);
 app.use('/api/portal', portalRoutes);
 app.use('/api/referrals', referralRoutes);
 app.use('/api/notifications', notificationRoutes);
+app.use('/api/companies', companyRoutes);
 
 // Handle unknown API routes
 app.use((req, res, next) => {

@@ -9,6 +9,9 @@ const { authenticateToken } = require('../middlewares/auth.middleware');
 const { authorizeRoles } = require('../middlewares/role.middleware');
 const { authorizePermission } = require('../middlewares/permission.middleware');
 const { validateContact } = require('../validators/contact.validator');
+const { resolveCompanyContext } = require('../middlewares/companyContext.middleware');
+
+router.use(authenticateToken, resolveCompanyContext);
 
 // Get all contacts
 router.get(

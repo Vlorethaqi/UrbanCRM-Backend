@@ -6,8 +6,9 @@ const router = express.Router();
 
 const notificationController = require('../controllers/notification.controller');
 const { authenticateToken } = require('../middlewares/auth.middleware');
+const { resolveCompanyContext } = require('../middlewares/companyContext.middleware');
 
-router.use(authenticateToken);
+router.use(authenticateToken, resolveCompanyContext);
 
 router.get('/', notificationController.getMyNotifications);
 

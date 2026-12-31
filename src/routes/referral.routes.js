@@ -8,9 +8,10 @@ const referralController = require('../controllers/referral.controller');
 
 const { authenticateToken } = require('../middlewares/auth.middleware');
 const { authorizeRoles } = require('../middlewares/role.middleware');
+const { resolveCompanyContext } = require('../middlewares/companyContext.middleware');
 
 // All referral routes require authentication
-router.use(authenticateToken);
+router.use(authenticateToken, resolveCompanyContext);
 
 // PARTNER creates a referral
 router.post(

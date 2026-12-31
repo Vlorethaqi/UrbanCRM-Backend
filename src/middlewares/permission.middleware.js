@@ -22,11 +22,17 @@ const authorizePermission = (moduleName, action) => {
             });
         }
 
+        // Company context already verifies these privileged accounts. Their
+        // tenant context may intentionally differ from their own company_id.
+        if (['SUPER_ADMIN', 'ADMIN'].includes(req.user?.role)) {
+            return next();
+        }
+
         try {
             const user = await User.findOne({
                 where: {
                     id: req.user.id,
-                    company_id: req.user.company_id,
+                    company_id: req.authenticatedCompanyId ?? req.user.company_id,
                     is_active: true
                 },
                 include: [{ model: Role, as: 'role', attributes: ['name'] }]

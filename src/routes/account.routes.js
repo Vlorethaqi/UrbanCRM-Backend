@@ -8,9 +8,10 @@ const accountController = require('../controllers/account.controller');
 const { authenticateToken } = require('../middlewares/auth.middleware');
 const { authorizeRoles } = require('../middlewares/role.middleware');
 const { validateCreateEmployee, validateUpdateEmployee } = require('../validators/employee.validator');
+const { resolveCompanyContext } = require('../middlewares/companyContext.middleware');
 
 // All account routes require authentication
-router.use(authenticateToken);
+router.use(authenticateToken, resolveCompanyContext);
 
 // Create CLIENT account
 router.post(

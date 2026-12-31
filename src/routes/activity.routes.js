@@ -8,11 +8,14 @@ const activityController = require('../controllers/activity.controller');
 const { authenticateToken } = require('../middlewares/auth.middleware');
 const { authorizeRoles } = require('../middlewares/role.middleware');
 const { authorizePermission } = require('../middlewares/permission.middleware');
+const { resolveCompanyContext } = require('../middlewares/companyContext.middleware');
 
 const {
     validateActivity,
     validateActivityUpdate
 } = require('../validators/activity.validator');
+
+router.use(authenticateToken, resolveCompanyContext);
 
 // Get all activities
 router.get(

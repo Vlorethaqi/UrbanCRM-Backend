@@ -14,12 +14,15 @@ const {
     authorizeRoles
 } = require('../middlewares/role.middleware');
 const { authorizePermission } = require('../middlewares/permission.middleware');
+const { resolveCompanyContext } = require('../middlewares/companyContext.middleware');
 
 const {
     validateGrant,
     validateGrantUpdate,
     validateGrantChangeRequest
 } = require('../validators/grant.validator');
+
+router.use(authenticateToken, resolveCompanyContext);
 
 router.get(
     '/requests',

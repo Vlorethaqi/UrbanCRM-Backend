@@ -9,11 +9,14 @@ const opportunityController = require('../controllers/opportunity.controller');
 const { authenticateToken } = require('../middlewares/auth.middleware');
 const { authorizeRoles } = require('../middlewares/role.middleware');
 const { authorizePermission } = require('../middlewares/permission.middleware');
+const { resolveCompanyContext } = require('../middlewares/companyContext.middleware');
 
 const {
     validateOpportunity,
     validateOpportunityUpdate
 } = require('../validators/opportunity.validator');
+
+router.use(authenticateToken, resolveCompanyContext);
 
 // Get all opportunities
 router.get(

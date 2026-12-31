@@ -110,6 +110,12 @@ The system supports five user roles:
 
 Access to API resources is restricted according to the authenticated user's role.
 
+### Multi-Tenant Company Workspaces
+
+`Company` represents an organization using UrbanCRM. `Business` represents a prospect or customer record managed inside that organization's CRM. Each company has its own ADMIN and employees, and tenant data is isolated by `company_id`.
+
+SUPER_ADMIN can list and create company workspaces and select an active company in the frontend. Tenant API requests from SUPER_ADMIN include the selected `x-company-id` header. The backend validates that company and applies it to tenant-scoped operations. ADMIN, EMPLOYEE, CLIENT and PARTNER requests use the company assigned to their account; a client or partner can only access records linked to their account.
+
 ## Getting Started
 
 ### Prerequisites
@@ -234,6 +240,14 @@ All routes below are prefixed with their respective base endpoints.
 | Method | Endpoint | Access |
 |---|---|---|
 | POST | `/api/auth/login` | Public |
+
+### Platform Companies
+
+| Method | Endpoint | Access |
+|---|---|---|
+| GET | `/api/companies` | SUPER_ADMIN |
+| POST | `/api/companies` | SUPER_ADMIN; creates company and its first ADMIN atomically |
+| PUT | `/api/companies/:companyId` | SUPER_ADMIN |
 
 ### Businesses
 
